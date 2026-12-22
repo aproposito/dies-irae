@@ -1,0 +1,5 @@
+.DS_Store
+herramientas/tts/
+herramientas/nar/
+herramientas/*.wav
+herramientas/__pycache__/

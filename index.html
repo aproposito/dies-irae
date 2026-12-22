@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dies irae</title>
+<meta name="description" content="Aprender a cantar el Dies irae gregoriano: partitura, letra en latín, significado y pistas de práctica.">
+<meta name="theme-color" content="#eceff0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dies irae">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="pestanas" aria-label="Secciones">
+  <a href="#cantar">Cantar</a><a href="#memoria">Memoria</a><a href="#pistas">Pistas</a><a href="#plan">Plan</a>
+</nav>
+<main>
+  <section id="v-cantar">
+    <div class="selector" id="selector" role="group" aria-label="Estrofas"></div>
+    <header class="cab"><h1 id="titulo"></h1><p id="sentido"></p></header>
+    <div class="opciones" id="opciones">
+      <label><input type="checkbox" id="o-notas"> Do re mi</label>
+      <label><input type="checkbox" id="o-pron"> Pronunciación</label>
+      <label><input type="checkbox" id="o-glosa"> Palabra por palabra</label>
+    </div>
+    <div id="versos"></div>
+    <p class="ayuda">Toca una nota para oírla. Los nombres do re mi indican la distancia entre notas; el tono real depende de la voz que elijas.</p>
+  </section>
+  <section id="v-memoria" hidden>
+    <header class="cab"><h1>De memoria</h1><p>Canta la estrofa con las pistas que veas. Toca un verso para descubrirlo.</p></header>
+    <div class="opciones">
+      <label>Repasar <select id="m-rango"><option value="1-2">1 y 2</option><option value="1-6">1 a 6</option><option value="18-19">Final</option><option value="7-12">7 a 12</option><option value="13-17">13 a 17</option><option value="1-19">Entera</option></select></label>
+      <label>Ver <select id="m-nivel"><option value="ini">Iniciales</option><option value="es">Solo el significado</option><option value="nada">Solo el número</option></select></label>
+    </div>
+    <div id="tarjeta"></div>
+  </section>
+  <section id="v-pistas" hidden>
+    <header class="cab"><h1>Pistas para llevar</h1><p>Siguen sonando con la pantalla bloqueada.</p></header>
+    <div class="opciones"><label>Voz <select id="p-tono"></select></label></div>
+    <ol id="lista-pistas"></ol>
+    <div class="sincon"><button id="descargar">Guardar para usar sin conexión</button><p id="estado-desc" role="status"></p></div>
+  </section>
+  <section id="v-plan" hidden>
+    <header class="cab"><h1>Plan</h1><p>Sesiones de 10 a 15 minutos. Pasa a la etapa siguiente cuando cantes la actual sin mirar.</p></header>
+    <ol id="etapas"></ol>
+    <h2>Cada sesión</h2>
+    <ol class="pasos"><li>Escucha la estrofa siguiendo la partitura.</li><li>Recita el latín al mismo ritmo, sin cantar.</li><li>Tararea la melodía.</li><li>Canta verso a verso con «Eco».</li><li>Cántala en Memoria.</li></ol>
+    <h2>Cómo está hecha</h2>
+    <p>Tres melodías, A, B y C, sirven para las estrofas 1 a 17. Cada una suena dos veces seguidas (salvo la última C) y el ciclo da tres vueltas. La 18 y la 19 tienen música propia.</p>
+    <p>El texto se atribuye tradicionalmente a Tomás de Celano, franciscano del siglo XIII. Se cantaba en la misa de difuntos. Las cuatro primeras notas, fa mi fa re, las han citado Berlioz, Liszt y Rajmáninov, entre otros.</p>
+    <h2>Cómo cantarlo</h2>
+    <p>Todas las notas duran más o menos lo mismo. Alarga las que llevan punto, liga las notas de una misma sílaba y respira solo en las barras. Sin golpes: la frase avanza hacia su acento y descansa al final.</p>
+    <p>En la pronunciación romana, <i>ae</i> suena «e»; <i>ce, ci</i>, «che, chi»; <i>ge, gi</i>, como en italiano (aquí «dye, dyi»); <i>gn</i>, «ñ»; <i>j</i>, «y»; la <i>h</i> es muda, salvo en <i>mihi</i>, «miki».</p>
+    <h2>Escucha a coros reales</h2>
+    <p>Las voces de esta app son sintéticas: sirven para la afinación y la letra. Para el fraseo y el color, escucha a personas:</p>
+    <ul><li><a href="https://gregorian-chant-hymns.com/hymns-2/dies-ire.html">Abadía de Santa Cecilia</a></li><li><a href="https://www.youtube.com/watch?v=RMZPdSo2qUQ">Graduale Project</a></li><li><a href="https://www.youtube.com/watch?v=AkYbuAtObqY">Schola Gregoriana Mediolanensis</a></li></ul>
+    <p class="ayuda">Melodía: Graduale Romanum, transcripción de <a href="https://gregobase.net/chant/1198">GregoBase</a>.</p>
+  </section>
+</main>
+<div class="reproductor" id="reproductor">
+  <div class="barra"><div id="avance"></div></div>
+  <div class="fila">
+    <button id="ant" aria-label="Estrofa anterior">‹</button>
+    <button id="play" class="principal">Cantar</button>
+    <button id="sig" aria-label="Estrofa siguiente">›</button>
+    <span id="ahora"></span>
+  </div>
+  <div class="fila ajustes" id="ajustes">
+    <label>Modo <select id="modo"><option value="una">Una vez</option><option value="bucle">Repetir</option><option value="eco">Eco</option><option value="seguir">Seguir</option></select></label>
+    <label>Velocidad <select id="vel"><option value="0.6">Muy lenta</option><option value="0.8">Lenta</option><option value="1">Normal</option><option value="1.15">Ágil</option></select></label>
+    <label>Voz <select id="tono"></select></label>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

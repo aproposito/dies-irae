@@ -1,0 +1,59 @@
+/* Misal de difuntos: tinta negra, rúbrica roja y papel gris frío. Una columna de partitura con el reproductor fijo abajo. */
+:root{--papel:#eceff0;--hoja:#f9fbfb;--tinta:#16191c;--gris:#59626a;--linea:#c3cacf;--rubrica:#ad1f2d;--sobre:#fff;
+--latin:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--ui:"Avenir Next",Avenir,"Segoe UI",sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--papel:#15181b;--hoja:#1e2327;--tinta:#e6e9ea;--gris:#9aa5ad;--linea:#3b444b;--rubrica:#f0707a;--sobre:#1a0b0d;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--ui);padding:env(safe-area-inset-top) 0 calc(170px + env(safe-area-inset-bottom))}
+.pestanas{display:flex;gap:22px;max-width:760px;margin:0 auto;padding:14px 16px 0}
+.pestanas a{color:var(--gris);text-decoration:none;padding:8px 0;border-bottom:2px solid transparent}
+.pestanas a[aria-current]{color:var(--tinta);font-weight:600;border-color:var(--rubrica)}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font:600 1.8rem/1.2 var(--latin);margin:0;text-wrap:balance}
+h2{font:600 1.2rem/1.3 var(--latin);margin:32px 0 8px}
+.cab{margin:18px 0 14px}.cab p{margin:6px 0 0;color:var(--gris);max-width:62ch}
+a{color:var(--rubrica)}
+button,select{font:inherit;color:inherit;background:var(--hoja);border:1px solid var(--linea);border-radius:6px;padding:8px 12px;min-height:44px}
+button{cursor:pointer}
+button.principal{background:var(--rubrica);color:var(--sobre);border-color:var(--rubrica);font-weight:600;min-width:112px}
+:focus-visible{outline:3px solid var(--rubrica);outline-offset:2px}
+.selector{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px}
+.selector button{flex:0 0 44px;padding:3px 0;line-height:1.15;font-variant-numeric:tabular-nums}
+.selector small{display:block;font-size:.72rem;color:var(--gris)}
+.selector button[aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.selector button[aria-pressed=true] small{color:inherit}
+.selector button.sabida{border-bottom:3px solid var(--rubrica)}
+.opciones{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}
+.opciones label{display:flex;align-items:center;gap:7px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--rubrica)}
+.verso{background:var(--hoja);border-top:1px solid var(--linea);padding:12px 12px 14px}
+.verso:last-child{border-bottom:1px solid var(--linea)}
+.verso.activo{box-shadow:inset 3px 0 var(--rubrica)}
+.verso svg{display:block;width:100%;height:auto;cursor:pointer}
+.pie{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:4px}
+.pie p{margin:0}
+.pron{color:var(--gris);margin:4px 0 0}
+.glosa{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0;padding:0;list-style:none;font-size:.94rem}
+.glosa i{font-family:var(--latin);font-size:1.05rem}.glosa span{display:block;color:var(--gris)}
+svg .l{stroke:var(--tinta);stroke-width:.7;opacity:.55}svg .q{fill:var(--tinta)}svg .c{fill:none;stroke:var(--rubrica);stroke-width:1;opacity:.35}
+svg text{fill:var(--tinta);font-family:var(--latin)}svg .sol{font:600 7.5px var(--ui);fill:var(--rubrica)}
+svg .on .q{fill:var(--rubrica)}svg .on .q,svg .on .p{transform-box:fill-box;transform-origin:center;transform:scale(1.25)}svg text.on{fill:var(--rubrica)}svg .p{fill:var(--tinta)}
+.ayuda{color:var(--gris);font-size:.9rem}
+.reproductor{position:fixed;inset:auto 0 0;background:var(--hoja);border-top:1px solid var(--linea);padding:0 16px calc(10px + env(safe-area-inset-bottom))}
+.barra{height:4px;background:var(--linea);margin:0 -16px 8px}#avance{height:100%;width:0;background:var(--rubrica)}
+.fila{display:flex;gap:8px;align-items:center;max-width:728px;margin:0 auto}
+#ahora{color:var(--gris);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ajustes{margin-top:6px}.ajustes label{flex:1;min-width:0;font-size:.8rem;color:var(--gris)}.ajustes select{display:block;width:100%;font-size:16px;color:var(--tinta);padding:6px}
+#lista-pistas,#etapas{list-style:none;padding:0;margin:0}
+#lista-pistas li,#etapas li{background:var(--hoja);border-top:1px solid var(--linea);padding:12px;display:flex;gap:12px;align-items:center}
+#lista-pistas li>div,#etapas li>div{flex:1}#lista-pistas p,#etapas p{margin:0;color:var(--gris);font-size:.92rem}
+#lista-pistas li.activo,#etapas li.toca{box-shadow:inset 3px 0 var(--rubrica)}
+.sincon{margin-top:18px}
+.tarj{background:var(--hoja);border:1px solid var(--linea);border-radius:6px;padding:18px}
+.tarj .num{color:var(--rubrica);font:600 1.1rem var(--latin)}
+.tarj .v{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linea);border-radius:0;font:1.25rem/1.4 var(--latin);padding:12px 0}
+.tarj .v small{display:block;font:.95rem/1.4 var(--ui);color:var(--gris)}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pasos,ul{padding-left:1.3em}
+main p,main li{max-width:66ch}
+@media(max-width:380px){.pestanas{gap:16px}}
