@@ -3,3 +3,7 @@ herramientas/tts/
 herramientas/nar/
 herramientas/*.wav
 herramientas/__pycache__/
+
+# Grabaciones con derechos: solo uso personal, no publicar
+*st-cecilias*
+pistas/Dies_irae.mp3

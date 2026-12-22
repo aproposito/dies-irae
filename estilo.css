@@ -57,3 +57,10 @@ svg .on .q{fill:var(--rubrica)}svg .on .q,svg .on .p{transform-box:fill-box;tran
 .pasos,ul{padding-left:1.3em}
 main p,main li{max-width:66ch}
 @media(max-width:380px){.pestanas{gap:16px}}
+.lamina{margin:10px 0 0;position:relative}.lamina img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:42vh;object-fit:cover;background:var(--linea)}
+.lamina figcaption{color:var(--gris);font-size:.85rem;margin-top:5px}
+.tarj img{display:block;width:100%;height:auto;margin-top:10px}
+.boton{display:inline-flex;align-items:center;position:relative;background:var(--hoja);border:1px solid var(--linea);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
+.boton:focus-within{outline:3px solid var(--rubrica);outline-offset:2px}.boton input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#propias{list-style:none;padding:0}#propias li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+#v-pistas select{max-width:100%}

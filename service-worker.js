@@ -1,7 +1,7 @@
-const APP = 'dies-irae-app-1', AUDIO = 'dies-irae-audio';
-const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'datos.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const APP = 'dies-irae-app-2', AUDIO = 'dies-irae-audio-2';
+const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'datos.js', 'tiempos.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('dies-irae-app') && k !== APP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => (k.startsWith('dies-irae-app') && k !== APP) || k === 'dies-irae-audio').map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Safari pide el audio por tramos: hay que contestar 206 desde la copia guardada.
 async function tramo(req, res) {
   const r = /bytes=(\d+)-(\d*)/.exec(req.headers.get('range') || '');

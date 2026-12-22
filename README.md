@@ -13,12 +13,19 @@ El progreso se guarda solo en cada dispositivo.
 
 ## Contenido
 
-- `index.html`, `estilo.css`, `app.js`: la app. `datos.js` se genera.
-- `audio/<voz>/NN.mp3`: una estrofa por archivo. `pistas/`: pistas largas.
-- `herramientas/`: genera audio y datos desde la partitura (`build.py`; `check.py` mide afinación e inteligibilidad). Requiere Python 3.11, ffmpeg, numpy, scipy, soundfile, pyworld, torch y torchaudio 2.6 y edge-tts.
+- `index.html`, `estilo.css`, `app.js`: la app. `datos.js`: partitura, letra y traducción. `tiempos.js`: instante de cada nota en cada grabación.
+- `voces/`: la grabación completa en tres tonos. `pistas/`: pistas con pausas, letra explicada y acompañamiento. `imagenes/`: una lámina por estrofa.
+- `herramientas/`: `alinear.py` sitúa cada nota de una grabación (f0 con pyworld), `pistas.py` genera voces, pistas y tiempos, `imagenes.py` recorta las láminas.
 
-Al cambiar archivos de la app, subir el número de `APP` en `service-worker.js`. Al regenerar audio, subir también el de `AUDIO` (y el nombre de la caché en `app.js`).
+Al cambiar archivos de la app, subir el número de `APP` en `service-worker.js`. Al regenerar audio, subir `AUDIO` ahí y `CACHE` en `app.js`.
 
-## Fuentes
+## Grabaciones propias
 
-Melodía y texto: *Graduale Romanum*, transcripción de Andrew Hinkley en GregoBase ([1198](https://gregobase.net/chant/1198), cotejada con [3441](https://gregobase.net/chant/3441)). Voces sintéticas a partir de Microsoft Edge TTS, con la melodía aplicada por programa. Traducción propia.
+La app reconoce dos grabaciones con derechos (abadía de Santa Cecilia y Ensemble Organum) si se cargan desde **Pistas**. Se guardan solo en el dispositivo. **No subirlas al repositorio, que es público**: `.gitignore` las excluye.
+
+## Fuentes y licencias
+
+- Voz: [Verbum Gloriae](https://www.verbumgloriae.es/project/dies-irae/), [copyleft equivalente a CC BY-SA 4.0](https://www.verbumgloriae.es/licencia-copyleft). `voces/` y `pistas/` son adaptaciones (cortes, transporte, narración añadida) y se comparten con licencia CC BY-SA 4.0.
+- Imágenes: Jan van Eyck, *La Crucifixión; El Juicio Final*, [The Met](https://www.metmuseum.org/art/collection/search/436282), CC0.
+- Melodía y texto: *Graduale Romanum*, transcripción de Andrew Hinkley en GregoBase ([1198](https://gregobase.net/chant/1198), cotejada con [3441](https://gregobase.net/chant/3441)). Traducción propia.
+- Narración: Microsoft Edge TTS.

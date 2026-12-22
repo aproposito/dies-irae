@@ -1,6 +1,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const TONOS = { grave: ['Grave', -3], media: ['Media', 0], aguda: ['Aguda', 3] };
+// [nombre, semitonos respecto a re = re3, juego de tiempos]
+const VOCES = {
+  media: ['Original', 0, 'vg'], grave: ['Más grave', -3, 'vg'], aguda: ['Más aguda', 3, 'vg'],
+  cec: ['Abadía de Santa Cecilia', 12.4, 'cec'], org: ['Ensemble Organum', 1.4, 'org'],
+};
+const PROPIAS = { cec: 387.96, org: 390.79 }; // duración, para reconocer el archivo
+const PIES = ['El arcángel sobre la tierra y el mar', 'El juez entre ángeles', 'Las trompetas', 'La Muerte', 'Los apóstoles, con libros', 'El juez', 'Los muertos salen de la tierra', 'El rey en su trono', 'Cristo en la cruz', 'La cruz entre los ladrones', 'San Miguel, con la espada', 'María y Juan', 'La Magdalena', 'María intercede', 'Los elegidos', 'Los condenados', 'Una mujer, con las manos juntas', 'El duelo', 'El cielo del Calvario'];
 const POS = { a: -3, b: -2, c: -1, d: 0, e: 1, f: 2, g: 3, h: 4, i: 5, j: 6, k: 7 };
 const SEMI = { a: -5, b: -3, c: -2, d: 0, e: 2, f: 3, g: 5, h: 7, i: 9, j: 10, k: 12 };
 const PISTAS = [
@@ -11,7 +17,7 @@ const PISTAS = [
   ['05-estrofas-7-a-12', 'Estrofas 7 a 12', 'Letra nueva sobre melodías conocidas'],
   ['06-estrofas-13-a-17', 'Estrofas 13 a 17', 'Letra nueva sobre melodías conocidas'],
   ['07-letra-y-significado', 'Letra y significado', 'Hablada: latín, traducción y sentido de cada estrofa'],
-  ['08-de-corrido', 'De corrido', 'La pieza completa cantada'],
+  ['', 'De corrido', 'La pieza completa cantada'],
   ['09-canta-tu', 'Canta tú', 'La pieza completa, solo con notas de apoyo'],
 ];
 const ETAPAS = [
@@ -19,6 +25,8 @@ const ETAPAS = [
   ['Final', 'Lacrimosa y Pie Jesu', [18, 19]], ['Segunda vuelta', 'Estrofas 7 a 12', [7, 8, 9, 10, 11, 12]],
   ['Tercera vuelta', 'Estrofas 13 a 17', [13, 14, 15, 16, 17]], ['Pieza entera', 'De corrido y sin mirar', []],
 ];
+const guardados = {}; // audio descargado: se lee como blob, porque mezclar tramos de la red y de la caché falla al saltar
+const enlaces = {}; // grabaciones propias cargadas en este dispositivo
 const E = Object.assign({ n: 1, tono: 'media', vel: '1', modo: 'una', notas: true, pron: false, glosa: false, sabidas: [], entera: false },
   (() => { try { return JSON.parse(localStorage.getItem('dies-irae')) || {}; } catch { return {}; } })());
 const guardar = () => { try { localStorage.setItem('dies-irae', JSON.stringify(E)); } catch { /* sin almacenamiento */ } };
@@ -28,9 +36,16 @@ let rep = null;      // {tipo:'estrofa', n, v|null} o {tipo:'pista', i}
 let espera = 0;      // temporizador del eco
 let ecoV = 0;
 const estrofa = n => DATOS[n - 1];
+const tono = () => TONO_PISTA(E.tono);
+const TONO_PISTA = t => PROPIAS[t] ? 'media' : t; // las pistas con pausas solo existen con la voz publicada
+const tramos = n => TIEMPOS[VOCES[E.tono][2]][n - 1]; // [[inicio, fin, [[sílaba, t]…]]…]
+const limites = n => { const t = tramos(n); return [t[0][0], t[t.length - 1][1]]; };
+const urlVoz = () => enlaces[E.tono] || `voces/${tono()}.mp3`;
 const palabras = v => v.s.reduce((a, s) => { if (s.p) a.push(s.t); else a[a.length - 1] += s.t; return a; }, []);
 const nombre = e => e.f === 'L' ? 'Lacrimosa' : e.f === 'P' ? 'Pie Jesu' : 'melodía ' + e.f;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const imagen = n => `imagenes/${String(n).padStart(2, '0')}.jpg`;
 
 /* Partitura */
 const medir = (() => { const c = document.createElement('canvas').getContext('2d'); return t => { c.font = '13px "Iowan Old Style",Palatino,Georgia,serif'; return c.measureText(t).width; }; })();
@@ -68,6 +83,7 @@ function pintarCantar() {
   const e = estrofa(E.n);
   $('titulo').textContent = `Estrofa ${e.n}, ${nombre(e)}`;
   $('sentido').textContent = e.sen;
+  $('lamina').src = imagen(e.n); $('lamina').alt = PIES[e.n - 1]; $('pie-lamina').textContent = PIES[e.n - 1];
   $('selector').innerHTML = DATOS.map(d => `<button data-n="${d.n}" aria-pressed="${d.n === E.n}" class="${E.sabidas.includes(d.n) ? 'sabida' : ''}" aria-label="Estrofa ${d.n}, ${nombre(d)}${E.sabidas.includes(d.n) ? ', aprendida' : ''}">${d.n}<small>${'LP'.includes(d.f) ? 'fin' : d.f}</small></button>`).join('');
   const b = $('selector').children[E.n - 1], sel = $('selector');
   sel.scrollLeft = b.offsetLeft - sel.offsetLeft - sel.clientWidth / 2 + 22;
@@ -79,6 +95,7 @@ function pintarCantar() {
 
 /* Reproducción */
 function fuente(url) {
+  url = guardados[url] || url;
   const abs = new URL(url, location.href).href;
   if (audio.src !== abs) { audio.src = abs; }
   audio.preservesPitch = audio.webkitPreservesPitch = true;
@@ -94,8 +111,8 @@ async function arrancar(t) {
 function cantar(n, v = null) {
   clearTimeout(espera); espera = 0;
   rep = { tipo: 'estrofa', n, v }; ecoV = v ?? 0;
-  fuente(`audio/${E.tono}/${String(n).padStart(2, '0')}.mp3`);
-  arrancar(v == null ? 0 : estrofa(n).v[v].t.ini);
+  fuente(urlVoz());
+  arrancar(tramos(n)[ecoV][0]);
   medios(`Estrofa ${n}`, nombre(estrofa(n))); botones();
 }
 function pista(i) {
@@ -104,10 +121,10 @@ function pista(i) {
   fuente(urlPista(i, E.tono)); arrancar(0);
   medios(PISTAS[i][1], 'Dies irae'); botones();
 }
-const urlPista = (i, tono) => i === 6 ? `pistas/${PISTAS[i][0]}.mp3` : `pistas/${tono}/${PISTAS[i][0]}.mp3`;
+const urlPista = (i, t) => i === 7 ? enlaces[t] || `voces/${TONO_PISTA(t)}.mp3` : i === 6 ? `pistas/${PISTAS[i][0]}.mp3` : `pistas/${TONO_PISTA(t)}/${PISTAS[i][0]}.mp3`;
 function medios(title, artist) {
   if (!('mediaSession' in navigator)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: 'Dies irae', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: 'Dies irae', artwork: [{ src: rep?.tipo === 'estrofa' ? imagen(rep.n) : 'icons/icon-512.png' }] });
 }
 function parar() { clearTimeout(espera); espera = 0; audio.pause(); botones(); }
 function botones() {
@@ -120,34 +137,37 @@ function botones() {
   });
 }
 function finTramo() {
-  const e = estrofa(rep.n);
+  const T = tramos(rep.n);
   if (E.modo === 'eco') {
-    const v = e.v[ecoV], ms = (v.t.fin - v.t.ini) / +E.vel * 1000 + 700;
-    audio.pause();
+    const ms = (T[ecoV][1] - T[ecoV][0]) / +E.vel * 1000 + 700;
     espera = setTimeout(() => {
       espera = 0;
-      if (rep.v == null) ecoV = (ecoV + 1) % e.v.length;
+      if (rep.v == null) ecoV = (ecoV + 1) % T.length;
       if (rep.v == null && ecoV === 0) return botones();
-      arrancar(e.v[ecoV].t.ini); botones();
+      arrancar(T[ecoV][0]); botones();
     }, ms);
+    audio.pause();
     return botones();
   }
-  if (E.modo === 'bucle') return arrancar(rep.v == null ? 0 : e.v[rep.v].t.ini);
-  if (E.modo === 'seguir' && rep.v == null && rep.n < 19) { E.n = rep.n + 1; guardar(); pintarCantar(); return cantar(E.n); }
+  if (E.modo === 'bucle') { audio.currentTime = T[rep.v ?? 0][0]; if (audio.paused) arrancar(null); return; }
+  if (E.modo === 'seguir' && rep.v == null && rep.n < 19) {
+    rep.n++; E.n = rep.n; guardar(); pintarCantar(); medios(`Estrofa ${rep.n}`, nombre(estrofa(rep.n))); return botones(); // el audio no se corta
+  }
   audio.pause(); botones();
 }
 let ultimo = null;
 function latido() {
   requestAnimationFrame(latido);
   if (!rep || !audio.duration) return;
-  $('avance').style.width = 100 * audio.currentTime / audio.duration + '%';
+  const [a, b] = rep.tipo === 'pista' ? [0, audio.duration] : limites(rep.n);
+  $('avance').style.width = Math.max(0, Math.min(100, 100 * (audio.currentTime - a) / (b - a))) + '%';
   if (rep.tipo !== 'estrofa' || rep.n !== E.n) return marcar(null);
-  const t = audio.currentTime, e = estrofa(rep.n);
+  const t = audio.currentTime, T = tramos(rep.n);
   if (audio.paused || audio.seeking) { if (!espera) marcar(null); return; }
-  const j = e.v.findIndex(v => t < v.t.fin && t >= v.t.ini);
+  const j = T.findIndex(v => t < v[1] && t >= v[0]);
   if (j < 0) return marcar(null);
-  const i = e.v[j].t.n.findLastIndex(q => t >= q[1] - .03);
-  marcar(i < 0 ? null : [j, i, e.v[j].t.n[i][0]]);
+  const i = T[j][2].findLastIndex(q => t >= q[1] - .03);
+  marcar(i < 0 ? null : [j, i, T[j][2][i][0]]);
 }
 function marcar(m) {
   const c = m && m.join();
@@ -160,21 +180,20 @@ function marcar(m) {
   a.querySelector(`g[data-i="${m[1]}"]`)?.classList.add('on');
   a.querySelector(`text[data-k="${m[2]}"]`)?.classList.add('on');
 }
-/* timeupdate también funciona con la pantalla apagada; el eco y los versos sueltos cortan aquí */
+/* La grabación es continua: aquí se corta al final del verso o de la estrofa */
 function vigilar() {
   if (!rep || rep.tipo !== 'estrofa' || audio.paused || espera || audio.seeking) return;
-  const eco = E.modo === 'eco';
-  if (rep.v == null && !eco) return;
-  if (audio.currentTime >= estrofa(rep.n).v[eco ? ecoV : rep.v].t.fin) finTramo();
+  const T = tramos(rep.n), v = E.modo === 'eco' ? ecoV : rep.v ?? T.length - 1;
+  if (audio.currentTime >= T[v][1]) finTramo();
 }
-setInterval(vigilar, 40);
+setInterval(vigilar, 40); audio.addEventListener('timeupdate', vigilar);
 audio.addEventListener('ended', () => { if (rep?.tipo === 'estrofa' && !espera) finTramo(); else botones(); });
 audio.addEventListener('play', botones); audio.addEventListener('pause', botones);
 
 let ctx;
 function nota(p, nom) {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
-  const f = 146.83 * 2 ** ((SEMI[p] - (nom.includes('♭') ? 1 : 0) + TONOS[E.tono][1]) / 12), t = ctx.currentTime;
+  const f = 146.83 * 2 ** ((SEMI[p] - (nom.includes('♭') ? 1 : 0) + VOCES[E.tono][1] % 12) / 12), t = ctx.currentTime;
   const g = ctx.createGain(); g.connect(ctx.destination);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .04); g.gain.setTargetAtTime(0, t + .6, .15);
   [[1, 1], [2, .55], [3, .3], [4, .2]].forEach(([h, a]) => { const o = ctx.createOscillator(), k = ctx.createGain(); o.frequency.value = f * h; k.gain.value = a; o.connect(k).connect(g); o.start(t); o.stop(t + 1.5); });
@@ -186,8 +205,8 @@ const rango = () => $('m-rango').value.split('-').map(Number);
 const inicial = p => [...p].map((c, i) => i === 0 || !/\p{L}/u.test(c) ? c : '·').join('');
 function pintarMemoria(ver = false) {
   const e = estrofa(mn), niv = $('m-nivel').value;
-  $('tarjeta').innerHTML = `<div class="tarj"><div class="num">Estrofa ${mn}, ${nombre(e)}</div>${e.v.map((v, j) => {
-    const la = palabras(v), of = niv === 'ini' ? la.map(inicial).join(' ') : niv === 'es' ? v.es : `Verso ${j + 1}`;
+  $('tarjeta').innerHTML = `<div class="tarj"><div class="num">Estrofa ${mn}, ${nombre(e)}</div>${niv === 'img' || ver ? `<img src="${imagen(mn)}" alt="${PIES[mn - 1]}" width="960" height="540">` : ''}${e.v.map((v, j) => {
+    const la = palabras(v), of = niv === 'ini' ? la.map(inicial).join(' ') : niv === 'es' ? v.es : niv === 'img' ? `Verso ${j + 1}` : `Verso ${j + 1}`;
     return `<button class="v" data-j="${j}" aria-expanded="${ver}">${ver ? `${esc(la.join(' '))}<small>${esc(v.es)}</small>` : esc(of)}</button>`;
   }).join('')}<div class="botones"><button data-a="ver">${ver ? 'Ocultar' : 'Descubrir todo'}</button><button data-a="oir">Oír</button><button data-a="no">Aún no</button><button data-a="si" class="principal">Me la sé</button></div></div>`;
 }
@@ -203,6 +222,37 @@ $('tarjeta').addEventListener('click', ev => {
 $('m-rango').onchange = () => { mn = rango()[0]; pintarMemoria(); };
 $('m-nivel').onchange = () => pintarMemoria();
 
+/* Grabaciones propias: se quedan en este dispositivo, no se suben */
+const CACHE = 'dies-irae-audio-2', CACHE_PROPIAS = 'dies-irae-propias';
+function pintarVoces() {
+  for (const id of ['tono', 'p-tono']) { $(id).innerHTML = Object.entries(VOCES).filter(([k]) => !PROPIAS[k] || enlaces[k]).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(''); $(id).value = E.tono; }
+  $('propias').innerHTML = Object.keys(PROPIAS).filter(k => enlaces[k]).map(k => `<li>${VOCES[k][0]} <button data-k="${k}">Quitar</button></li>`).join('');
+}
+const duracion = url => new Promise((ok, mal) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => ok(a.duration); a.onerror = mal; a.src = url; });
+$('archivo').onchange = async ev => {
+  const dichos = [];
+  for (const f of ev.target.files) {
+    const url = URL.createObjectURL(f);
+    try {
+      const d = await duracion(url), k = Object.keys(PROPIAS).find(q => Math.abs(PROPIAS[q] - d) < .6);
+      if (!k) { dichos.push(`«${f.name}» no es ninguna de las dos grabaciones preparadas.`); URL.revokeObjectURL(url); continue; }
+      if ('caches' in window) await (await caches.open(CACHE_PROPIAS)).put('propias/' + k, new Response(f, { headers: { 'Content-Type': f.type || 'audio/mpeg' } }));
+      enlaces[k] = url; parar(); rep = null; E.tono = k; dichos.push(`${VOCES[k][0]}: añadida y elegida como voz.`);
+    } catch { dichos.push(`No se puede leer «${f.name}».`); }
+  }
+  ev.target.value = ''; guardar(); $('estado-propias').textContent = dichos.join(' '); pintarVoces(); estadoDescarga(); botones();
+};
+$('propias').addEventListener('click', async ev => {
+  const k = ev.target.dataset.k; if (!k) return;
+  parar(); rep = null; delete enlaces[k]; if (E.tono === k) E.tono = 'media'; guardar();
+  await (await caches.open(CACHE_PROPIAS)).delete('propias/' + k); pintarVoces(); botones();
+});
+async function cargarPropias() {
+  if ('caches' in window) { try { const c = await caches.open(CACHE_PROPIAS); for (const k in PROPIAS) { const q = await c.match('propias/' + k); if (q) enlaces[k] = URL.createObjectURL(await q.blob()); } } catch { /* sin almacenamiento */ } }
+  if (!VOCES[E.tono] || (PROPIAS[E.tono] && !enlaces[E.tono])) E.tono = 'media';
+  pintarVoces(); estadoDescarga();
+}
+
 /* Pistas y uso sin conexión */
 function pintarPistas() {
   $('lista-pistas').innerHTML = PISTAS.map(([, t, d], i) => `<li><div><strong>${t}</strong><p>${d}</p></div><button data-i="${i}">Oír</button></li>`).join('');
@@ -212,16 +262,20 @@ $('lista-pistas').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const i = +b.dataset.i;
   if (rep?.tipo === 'pista' && rep.i === i && !audio.paused) parar(); else pista(i);
 });
-const archivos = () => [...DATOS.map(e => `audio/${E.tono}/${String(e.n).padStart(2, '0')}.mp3`), ...PISTAS.map((_, i) => urlPista(i, E.tono))];
+const archivos = () => [...DATOS.map(e => imagen(e.n)), `voces/${tono()}.mp3`, ...PISTAS.map((_, i) => i === 7 ? null : urlPista(i, E.tono)).filter(Boolean)];
+async function cargarGuardados() {
+  if (!('caches' in window)) return;
+  try { const c = await caches.open(CACHE); for (const q of await c.keys()) { const u = q.url.replace(new URL('./', location.href).href, ''); if (u.endsWith('.mp3') && !guardados[u]) guardados[u] = URL.createObjectURL(await (await c.match(q)).blob()); } } catch { /* sin almacenamiento */ }
+}
 async function estadoDescarga() {
   if (!('caches' in window)) { $('descargar').hidden = true; return; }
-  const c = await caches.open('dies-irae-audio'), l = archivos();
+  const c = await caches.open(CACHE), l = archivos();
   const ok = (await Promise.all(l.map(u => c.match(u)))).filter(Boolean).length;
-  $('estado-desc').textContent = ok === l.length ? `La voz ${TONOS[E.tono][0].toLowerCase()} está guardada en este dispositivo.` : `Ocupa unos 22 MB para la voz ${TONOS[E.tono][0].toLowerCase()}.`;
+  $('estado-desc').textContent = ok === l.length ? `Guardada en este dispositivo (voz: ${VOCES[tono()][0].toLowerCase()}).` : `Ocupa unos 30 MB (voz: ${VOCES[tono()][0].toLowerCase()}).`;
 }
 $('descargar').onclick = async () => {
-  const c = await caches.open('dies-irae-audio'), l = archivos(); let k = 0; $('descargar').disabled = true;
-  try { for (const u of l) { $('estado-desc').textContent = `Guardando ${++k} de ${l.length}`; if (!await c.match(u)) { const r = await fetch(u); if (!r.ok) throw 0; await c.put(u, r); } } await navigator.storage?.persist?.(); await estadoDescarga(); }
+  const c = await caches.open(CACHE), l = archivos(); let k = 0; $('descargar').disabled = true;
+  try { for (const u of l) { $('estado-desc').textContent = `Guardando ${++k} de ${l.length}`; if (!await c.match(u)) { const r = await fetch(u); if (!r.ok) throw 0; await c.put(u, r); } } await navigator.storage?.persist?.(); await cargarGuardados(); await estadoDescarga(); }
   catch { $('estado-desc').textContent = `La descarga se ha interrumpido en el archivo ${k} de ${l.length}. Vuelve a pulsar para continuar.`; }
   $('descargar').disabled = false;
 };
@@ -262,12 +316,9 @@ $('versos').addEventListener('click', ev => {
   parar(); nota(g.dataset.p, g.dataset.n); g.classList.add('on'); setTimeout(() => g.classList.remove('on'), 500);
 });
 for (const [id, k] of [['o-notas', 'notas'], ['o-pron', 'pron'], ['o-glosa', 'glosa']]) { $(id).checked = E[k]; $(id).onchange = ev => { E[k] = ev.target.checked; guardar(); ultimo = null; pintarCantar(); }; }
-for (const id of ['tono', 'p-tono']) {
-  $(id).innerHTML = Object.entries(TONOS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(''); $(id).value = E.tono;
-  $(id).onchange = ev => { parar(); rep = null; E.tono = ev.target.value; $('tono').value = $('p-tono').value = E.tono; guardar(); estadoDescarga(); botones(); };
-}
+for (const id of ['tono', 'p-tono']) $(id).onchange = ev => { parar(); rep = null; E.tono = ev.target.value; $('tono').value = $('p-tono').value = E.tono; guardar(); estadoDescarga(); botones(); };
 $('vel').value = E.vel; $('vel').onchange = ev => { E.vel = ev.target.value; if (rep?.tipo !== 'pista') audio.playbackRate = +E.vel; guardar(); };
-$('modo').value = E.modo; $('modo').onchange = ev => { E.modo = ev.target.value; if (rep?.tipo === 'estrofa' && rep.v == null) ecoV = Math.max(0, estrofa(rep.n).v.findIndex(v => audio.currentTime < v.t.fin)); guardar(); };
+$('modo').value = E.modo; $('modo').onchange = ev => { E.modo = ev.target.value; if (rep?.tipo === 'estrofa' && rep.v == null) ecoV = Math.max(0, tramos(rep.n).findIndex(v => audio.currentTime < v[1])); guardar(); };
 if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('play', () => { if (rep) audio.play(); });
   navigator.mediaSession.setActionHandler('pause', parar);
@@ -280,5 +331,6 @@ function ruta() {
   $('reproductor').hidden = h === 'plan'; botones();
 }
 addEventListener('hashchange', () => { ruta(); scrollTo(0, 0); });
-pintarCantar(); pintarMemoria(); pintarPistas(); pintarPlan(); ruta(); estadoDescarga(); latido();
+if (PROPIAS[E.tono]) { const t = E.tono; E.tono = 'media'; pintarVoces(); E.tono = t; } else pintarVoces();
+pintarCantar(); pintarMemoria(); pintarPistas(); pintarPlan(); ruta(); cargarPropias(); cargarGuardados(); latido();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');

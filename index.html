@@ -21,6 +21,7 @@
 <main>
   <section id="v-cantar">
     <div class="selector" id="selector" role="group" aria-label="Estrofas"></div>
+    <figure class="lamina"><img id="lamina" width="960" height="540" alt=""><figcaption id="pie-lamina"></figcaption></figure>
     <header class="cab"><h1 id="titulo"></h1><p id="sentido"></p></header>
     <div class="opciones" id="opciones">
       <label><input type="checkbox" id="o-notas"> Do re mi</label>
@@ -34,7 +35,7 @@
     <header class="cab"><h1>De memoria</h1><p>Canta la estrofa con las pistas que veas. Toca un verso para descubrirlo.</p></header>
     <div class="opciones">
       <label>Repasar <select id="m-rango"><option value="1-2">1 y 2</option><option value="1-6">1 a 6</option><option value="18-19">Final</option><option value="7-12">7 a 12</option><option value="13-17">13 a 17</option><option value="1-19">Entera</option></select></label>
-      <label>Ver <select id="m-nivel"><option value="ini">Iniciales</option><option value="es">Solo el significado</option><option value="nada">Solo el número</option></select></label>
+      <label>Ver <select id="m-nivel"><option value="ini">Iniciales</option><option value="es">Solo el significado</option><option value="img">Solo la imagen</option><option value="nada">Solo el número</option></select></label>
     </div>
     <div id="tarjeta"></div>
   </section>
@@ -42,6 +43,11 @@
     <header class="cab"><h1>Pistas para llevar</h1><p>Siguen sonando con la pantalla bloqueada.</p></header>
     <div class="opciones"><label>Voz <select id="p-tono"></select></label></div>
     <ol id="lista-pistas"></ol>
+    <h2>Tus grabaciones</h2>
+    <p>Añade aquí tus archivos de la abadía de Santa Cecilia y del Ensemble Organum para cantar con ellos siguiendo la partitura. Se quedan en este dispositivo; no se suben a internet.</p>
+    <label class="boton">Elegir archivos<input type="file" id="archivo" accept="audio/*,video/mp4,.mp3,.mp4,.m4a" multiple></label>
+    <p id="estado-propias" role="status"></p><ul id="propias"></ul>
+    <h2>Sin conexión</h2>
     <div class="sincon"><button id="descargar">Guardar para usar sin conexión</button><p id="estado-desc" role="status"></p></div>
   </section>
   <section id="v-plan" hidden>
@@ -55,10 +61,10 @@
     <h2>Cómo cantarlo</h2>
     <p>Todas las notas duran más o menos lo mismo. Alarga las que llevan punto, liga las notas de una misma sílaba y respira solo en las barras. Sin golpes: la frase avanza hacia su acento y descansa al final.</p>
     <p>En la pronunciación romana, <i>ae</i> suena «e»; <i>ce, ci</i>, «che, chi»; <i>ge, gi</i>, como en italiano (aquí «dye, dyi»); <i>gn</i>, «ñ»; <i>j</i>, «y»; la <i>h</i> es muda, salvo en <i>mihi</i>, «miki».</p>
-    <h2>Escucha a coros reales</h2>
-    <p>Las voces de esta app son sintéticas: sirven para la afinación y la letra. Para el fraseo y el color, escucha a personas:</p>
-    <ul><li><a href="https://gregorian-chant-hymns.com/hymns-2/dies-ire.html">Abadía de Santa Cecilia</a></li><li><a href="https://www.youtube.com/watch?v=RMZPdSo2qUQ">Graduale Project</a></li><li><a href="https://www.youtube.com/watch?v=AkYbuAtObqY">Schola Gregoriana Mediolanensis</a></li></ul>
-    <p class="ayuda">Melodía: Graduale Romanum, transcripción de <a href="https://gregobase.net/chant/1198">GregoBase</a>.</p>
+    <h2>Créditos</h2>
+    <p>Voz: <a href="https://www.verbumgloriae.es/project/dies-irae/">Verbum Gloriae</a>, con licencia <a href="https://www.verbumgloriae.es/licencia-copyleft">copyleft equivalente a CC BY-SA 4.0</a>. Las pistas la cortan y, en las versiones grave y aguda, la transportan tres semitonos; se comparten con la misma licencia. Las notas de apoyo y las explicaciones habladas son sintéticas.</p>
+    <p>Imágenes: detalles de <i>La Crucifixión</i> y <i>El Juicio Final</i>, de Jan van Eyck, hacia 1436-1438. <a href="https://www.metmuseum.org/art/collection/search/436282">The Metropolitan Museum of Art</a>, CC0.</p>
+    <p>Melodía: Graduale Romanum, transcripción de <a href="https://gregobase.net/chant/1198">GregoBase</a>.</p>
   </section>
 </main>
 <div class="reproductor" id="reproductor">
@@ -77,6 +83,7 @@
 </div>
 <audio id="audio" preload="auto"></audio>
 <script src="datos.js"></script>
+<script src="tiempos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
